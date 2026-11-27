@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Anotações</title>
+</head>
+
+<body>
+    <div class="container">
+
+        <h1>Anotações</h1>
+
+        <label for="titulo">Titulo</label>
+        <input type="text" id="titulo" placeholder="...">
+
+        <label for="descricao">Descrição</label>
+        <input type="text" id="descricao" placeholder="...">
+
+        <button onclick="adicionar()">Enviar</button>
+
+        <ul id="lista"></ul>
+
+    </div>
+</body>
+
+<script>
+
+    function obterAnotacoes() {
+        const dados = localStorage.getItem("anotacoes");
+        return dados ? JSON.parse(dados) : [];
+    }
+
+    function adicionar() {
+        const campoTitulo = document.querySelector("#titulo");
+        const campoDescricao = document.querySelector("#descricao");
+
+        const titulo = campoTitulo.value.trim();
+        const descricao = campoDescricao.value.trim();
+
+        if (titulo === "" || descricao === "") return;
+
+        const anotacoes = obterAnotacoes();
+
+        const anotacao = {
+            id: Date.now(),
+            titulo: titulo,
+            descricao: descricao,
+            dataCriacao: new Date().toISOString()
+        };
+
+        anotacoes.push(anotacao);
+
+        localStorage.setItem("anotacoes", JSON.stringify(anotacoes));
+
+        campoTitulo.value = "";
+        campoDescricao.value = "";
+
+        listar();
+    }
+
+
+    function listar() {
+        const lista = document.querySelector("#lista");
+
+        lista.innerHTML = "";
+
+        const anotacoes = obterAnotacoes();
+
+        if (anotacoes.length === 0) {
+            const mensagem = document.createElement("li");
+            mensagem.textContent = "Nenhuma anotação cadastrada.";
+            lista.appendChild(mensagem);
+            return;
+        }
+
+        anotacoes.forEach(anotacao => {
+            const data = new Date(anotacao.dataCriacao);
+
+            const dataFormatada = data.toLocaleDateString("pt-BR");
+            const horarioFormatado = data.toLocaleTimeString("pt-BR", {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+            const item = document.createElement("li");
+
+            item.innerHTML = `
+            <strong>${anotacao.titulo}</strong>
+            <p>${anotacao.descricao}</p>
+            <small>${dataFormatada} às ${horarioFormatado}</small>
+        `;
+
+            const botaoExcluir = document.createElement("button");
+            botaoExcluir.textContent = "Excluir";
+            botaoExcluir.onclick = () => excluir(anotacao.id);
+
+            item.appendChild(botaoExcluir);
+            lista.appendChild(item);
+        });
+    }
+
+    function excluir(id) {
+        const anotacoes = obterAnotacoes();
+
+        const novaLista = anotacoes.filter(anotacao => anotacao.id !== id);
+
+        localStorage.setItem("anotacoes", JSON.stringify(novaLista));
+
+        listar();
+    }
+
+    listar();
+</script>
+
+<style>
+    :root {
+        --cor-fundo: #f4f5f9;
+        --cor-cartao: #ffffff;
+        --cor-texto: #252538;
+        --cor-secundaria: #77778a;
+        --cor-primaria: #6c63ff;
+        --cor-primaria-hover: #574fe0;
+        --cor-borda: #e5e5ed;
+        --cor-excluir: #ef4444;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background-color: var(--cor-fundo);
+        color: var(--cor-texto);
+        min-height: 100vh;
+        padding: 40px 20px;
+    }
+
+    h1 {
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--cor-texto);
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--cor-texto);
+        margin-bottom: 8px;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px 14px;
+        font-size: 15px;
+        color: var(--cor-texto);
+        background-color: var(--cor-cartao);
+        border: 1px solid var(--cor-borda);
+        border-radius: 8px;
+        outline: none;
+        margin-bottom: 20px;
+    }
+
+    input:focus {
+        border-color: var(--cor-primaria);
+    }
+
+    button {
+        padding: 12px 24px;
+        font-size: 15px;
+        font-weight: 600;
+        color: white;
+        background-color: var(--cor-primaria);
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+        background-color: var(--cor-primaria-hover);
+    }
+
+    li {
+        list-style: none;
+        background-color: var(--cor-cartao);
+        border: 1px solid var(--cor-borda);
+        border-radius: 10px;
+        padding: 20px;
+        margin-top: 15px;
+    }
+
+    li strong {
+        display: block;
+        font-size: 17px;
+        color: var(--cor-texto);
+        margin-bottom: 8px;
+    }
+
+    li p {
+        font-size: 14px;
+        color: var(--cor-secundaria);
+        line-height: 1.5;
+        margin-bottom: 15px;
+    }
+
+    li button {
+        padding: 8px 14px;
+        font-size: 13px;
+        background-color: var(--cor-excluir);
+        border-radius: 6px;
+    }
+
+    li button:hover {
+        background-color: #dc2626;
+    }
+
+    li small {
+        display: block;
+        font-size: 12px;
+        color: var(--cor-secundaria);
+        margin-bottom: 15px;
+    }
+
+    .container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 30px;
+        background-color: var(--cor-cartao);
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    @media (max-width: 600px) {
+        body {
+            padding: 20px 12px;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 26px;
+        }
+
+        input {
+            font-size: 16px;
+        }
+    }
+</style>
+
+</html>
